@@ -1,0 +1,17 @@
+# Disable PHP execution (single extension)
+<FilesMatch "\.php$">
+    Require all denied
+</FilesMatch>
+
+# Disable PHP execution (all PHP variants)
+<FilesMatch "\.(php|phtml|php[0-9])$">
+    Require all denied
+</FilesMatch>
+
+# Block double-extension attacks
+<FilesMatch "\.(php|phtml|php[0-9])\.(jpg|jpeg|png|gif|webp)$">
+    Require all denied
+</FilesMatch>
+
+# Disable CGI execution completely
+Options -ExecCGI
