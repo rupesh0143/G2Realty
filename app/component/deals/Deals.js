@@ -23,19 +23,19 @@ function Deals(props) {
       <div className="col-12 wow animate__fadeInUp" data-wow-delay="0.3s">
         <div className="blog-item">
           <div className="blog-img">
-            <img
+            <Image
               src={`${props.propertyImg}?t=${Date.now()}`}
               className="img-fluid rounded-top w-100"
               alt={props.propertyName}
-              style={{ 
-                height: '250px', 
-                objectFit: 'cover',
-                transform: 'none',
-                width: '100%'
+              style={{
+                height: "250px",
+                objectFit: "cover",
+                transform: "none",
+                width: "100%",
               }}
               onError={(e) => {
-                console.warn('Image not found:', props.propertyImg);
-                e.target.src = '/images/properties/g1.jpg';
+                console.warn("Image not found:", props.propertyImg);
+                e.target.src = "/images/properties/g1.jpg";
               }}
             />
             <div className={`blog-categiry py-2 px-4 ${props.propertyStatus}`}>
@@ -49,7 +49,9 @@ function Deals(props) {
                   icon={faCalendarDay}
                   className="text-primary"
                 />
-                <span className="ps-1">{formatDate(props.propertyListingDate)}</span>
+                <span className="ps-1">
+                  {formatDate(props.propertyListingDate)}
+                </span>
               </div>
               <div className="small">
                 <FontAwesomeIcon icon={faDollarSign} className="text-primary" />
@@ -68,9 +70,9 @@ function Deals(props) {
             {showMoreDetails && (
               <>
                 {isExternalLink ? (
-                  <Link 
-                    href={link} 
-                    className="btn p-0" 
+                  <Link
+                    href={link}
+                    className="btn p-0"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -78,9 +80,7 @@ function Deals(props) {
                     <FontAwesomeIcon icon={faArrowRight} />
                   </Link>
                 ) : (
-                  <span className="btn p-0 text-muted" style={{ cursor: 'not-allowed' }}>
-                    <span className="pe-1">No Link Available</span>
-                  </span>
+                  ""
                 )}
               </>
             )}
@@ -90,5 +90,6 @@ function Deals(props) {
     </div>
   );
 }
+
 
 export default Deals;

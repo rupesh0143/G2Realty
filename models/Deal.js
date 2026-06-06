@@ -30,11 +30,12 @@ class Deal {
     request.input('propertyListingDate', dealData.propertyListingDate);
     request.input('propertyAmount', dealData.propertyAmount);
     request.input('propertyAddress', dealData.propertyAddress);
-    
+    request.input("reflinkListing", dealData.reflinkListing || null);
+
     const result = await request.query(
-      `INSERT INTO deals (property_img, property_status, property_type, property_name, property_listing_date, property_amount, property_address)
+      `INSERT INTO deals (property_img, property_status, property_type, property_name, property_listing_date, property_amount, property_address, reflink_listing)
        OUTPUT INSERTED.*
-       VALUES (@propertyImg, @propertyStatus, @propertyType, @propertyName, @propertyListingDate, @propertyAmount, @propertyAddress)`
+       VALUES (@propertyImg, @propertyStatus, @propertyType, @propertyName, @propertyListingDate, @propertyAmount, @propertyAddress, @reflinkListing)`,
     );
     return this.mapToObject(result.recordset[0]);
   }
@@ -50,12 +51,14 @@ class Deal {
     request.input('propertyListingDate', dealData.propertyListingDate);
     request.input('propertyAmount', dealData.propertyAmount);
     request.input('propertyAddress', dealData.propertyAddress);
+    request.input('reflinkListing', dealData.reflinkListing || null);
     
     const result = await request.query(
       `UPDATE deals 
        SET property_img = @propertyImg, property_status = @propertyStatus, property_type = @propertyType, 
            property_name = @propertyName, property_listing_date = @propertyListingDate, 
            property_amount = @propertyAmount, property_address = @propertyAddress,
+           reflink_listing = @reflinkListing,
            updated_at = GETDATE()
        OUTPUT INSERTED.*
        WHERE id = @id`
@@ -85,6 +88,7 @@ class Deal {
       propertyListingDate: row.property_listing_date,
       propertyAmount: row.property_amount,
       propertyAddress: row.property_address,
+      reflinkListing: row.reflink_listing || null,
       createdAt: row.created_at,
       updatedAt: row.updated_at
     };

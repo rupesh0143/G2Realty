@@ -3,7 +3,7 @@ import React from "react";
 
 function QueryBtn() {
   return (
-    <div className="container-fluid pb-5 mb-5 bg-white">
+    <div className="container-fluid my-5 bg-white">
       <div className="container">
         <div className="row">
           <div

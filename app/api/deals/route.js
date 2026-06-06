@@ -24,35 +24,42 @@ export async function POST(request) {
     // Verify authentication
     const auth = verifyAuth(request);
     if (!auth.authenticated) {
-      return NextResponse.json({
-        success: false,
-        error: 'Authentication required'
-      }, { status: 401 });
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Authentication required",
+        },
+        { status: 401 },
+      );
     }
 
     const data = await request.json();
-    
+
     const deal = await Deal.create({
       propertyImg: data.propertyImg,
       propertyStatus: data.propertyStatus,
-      propertyType: data.propertyType || 'Unit', // Default to 'Unit' if not provided
+      propertyType: data.propertyType || "Unit", // Default to 'Unit' if not provided
       propertyName: data.propertyName,
       propertyListingDate: data.propertyListingDate,
       propertyAmount: data.propertyAmount,
-      propertyAddress: data.propertyAddress
+      propertyAddress: data.propertyAddress,
+      reflinkListing: data.reflinkListing || null,
     });
-    
+
     return NextResponse.json({
       success: true,
       data: deal,
-      message: 'Deal created successfully'
+      message: "Deal created successfully",
     });
   } catch (error) {
-    console.error('Database Error:', error);
-    return NextResponse.json({
-      success: false,
-      error: 'Failed to create deal'
-    }, { status: 500 });
+    console.error("Database Error:", error);
+    return NextResponse.json(
+      {
+        success: false,
+        error: "Failed to create deal",
+      },
+      { status: 500 },
+    );
   }
 }
 
@@ -61,63 +68,76 @@ export async function PUT(request) {
     // Verify authentication
     const auth = verifyAuth(request);
     if (!auth.authenticated) {
-      return NextResponse.json({
-        success: false,
-        error: 'Authentication required'
-      }, { status: 401 });
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Authentication required",
+        },
+        { status: 401 },
+      );
     }
 
     const data = await request.json();
     const { id, ...updateData } = data;
-    
+
     // Get current deal to check for old image
     const currentDeal = await Deal.findById(id);
     const oldImagePath = currentDeal?.propertyImg;
-    
+
     // Delete old image if new one is uploaded and different
-    if (oldImagePath && updateData.propertyImg && 
-        oldImagePath !== updateData.propertyImg && 
-        oldImagePath.includes('deal_')) {
+    if (
+      oldImagePath &&
+      updateData.propertyImg &&
+      oldImagePath !== updateData.propertyImg &&
+      oldImagePath.includes("deal_")
+    ) {
       try {
-        const fs = require('fs');
-        const path = require('path');
-        const oldFilePath = path.join(process.cwd(), 'public', oldImagePath);
+        const fs = require("fs");
+        const path = require("path");
+        const oldFilePath = path.join(process.cwd(), "public", oldImagePath);
         if (fs.existsSync(oldFilePath)) {
           fs.unlinkSync(oldFilePath);
         }
       } catch (error) {
-        console.warn('Failed to delete old image:', error);
+        console.warn("Failed to delete old image:", error);
       }
     }
-    
+
     const deal = await Deal.update(id, {
       propertyImg: updateData.propertyImg || oldImagePath, // Keep old if no new image
       propertyStatus: updateData.propertyStatus,
-      propertyType: updateData.propertyType || 'Unit',
+      propertyType: updateData.propertyType || "Unit",
       propertyName: updateData.propertyName,
       propertyListingDate: updateData.propertyListingDate,
       propertyAmount: updateData.propertyAmount,
-      propertyAddress: updateData.propertyAddress
+      propertyAddress: updateData.propertyAddress,
+      reflinkListing: updateData.reflinkListing || null,
     });
-    
+
     if (!deal) {
-      return NextResponse.json({
-        success: false,
-        error: 'Deal not found'
-      }, { status: 404 });
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Deal not found",
+        },
+        { status: 404 },
+      );
     }
-    
+
     return NextResponse.json({
       success: true,
       data: deal,
-      message: 'Deal updated successfully'
+      message: "Deal updated successfully",
     });
   } catch (error) {
-    console.error('Database Error:', error);
-    return NextResponse.json({
-      success: false,
-      error: 'Failed to update deal'
-    }, { status: 500 });
+    console.error("Database Error:", error);
+    return NextResponse.json(
+      {
+        success: false,
+        error: "Failed to update deal",
+      },
+      { status: 500 },
+    );
   }
 }
 

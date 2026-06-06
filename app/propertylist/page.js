@@ -66,36 +66,50 @@ function Page() {
       />
       <div className="container-fluid blog py-5 bg-light">
         <div className="container pb-4">
-          <div className="text-center mx-auto pb-5 wow animate__fadeInUp" data-wow-delay="0.2s" style={{ maxWidth: "800px" }}>
+          <div
+            className="text-center mx-auto pb-5 wow animate__fadeInUp"
+            data-wow-delay="0.2s"
+            style={{ maxWidth: "800px" }}
+          >
             <h4 className="text-primary">Our Property Portfolio</h4>
             {/* <h1 className="display-4 mb-4">Properties Sold & Rented</h1> */}
             <p className="mb-0">
-              Explore our growing portfolio of successful property transactions. Whether it is buying dream homes, selling investments, or securing rental deals, our expert team has delivered results across every category.
+              Explore our growing portfolio of successful property transactions.
+              Whether it is buying dream homes, selling investments, or securing
+              rental deals, our expert team has delivered results across every
+              category.
             </p>
           </div>
 
           {/* Tab Navigation */}
           <div className="row justify-content-center mb-5">
             <div className="col-lg-8">
-              <div className="nav nav-pills justify-content-center" id="v-pills-tab" role="tablist">
-                {["All", "For Sale", "For Lease", "Sold","Leased"].map((tab) => (
-                  <button
-                    key={tab}
-                    className={`nav-link mx-2 mb-2 ${activeTab === tab ? 'active' : ''}`}
-                    style={{
-                      borderRadius: '25px',
-                      padding: '10px 20px',
-                      border: '2px solid #0d6efd',
-                      backgroundColor: activeTab === tab ? '#0d6efd' : 'transparent',
-                      color: activeTab === tab ? 'white' : '#0d6efd',
-                      transition: 'all 0.3s ease',
-                      cursor: 'pointer'
-                    }}
-                    onClick={() => handleTabClick(tab)}
-                  >
-                    {tab} ({getDealCount(tab)})
-                  </button>
-                ))}
+              <div
+                className="nav nav-pills justify-content-center"
+                id="v-pills-tab"
+                role="tablist"
+              >
+                {["All", "For Sale", "For Lease", "Sold", "Leased"].map(
+                  (tab) => (
+                    <button
+                      key={tab}
+                      className={`nav-link mx-2 mb-2 ${activeTab === tab ? "active" : ""}`}
+                      style={{
+                        borderRadius: "25px",
+                        padding: "10px 20px",
+                        border: "2px solid #0d6efd",
+                        backgroundColor:
+                          activeTab === tab ? "#0d6efd" : "transparent",
+                        color: activeTab === tab ? "white" : "#0d6efd",
+                        transition: "all 0.3s ease",
+                        cursor: "pointer",
+                      }}
+                      onClick={() => handleTabClick(tab)}
+                    >
+                      {tab} ({getDealCount(tab)})
+                    </button>
+                  ),
+                )}
               </div>
             </div>
           </div>
@@ -143,7 +157,9 @@ function Page() {
           )}
         </div>
       </div>
-      <QueryBtn />
+      <div className="mt-3">
+        <QueryBtn />
+      </div>
     </WOWProvider>
   );
 }

@@ -18,6 +18,7 @@ export default function DealsAdminPage() {
     propertyAmount: "",
     propertyName: "",
     propertyAddress: "",
+    reflinkListing: "",
   });
   const [imgPreview, setImgPreview] = useState("");
   const [editId, setEditId] = useState(null);
@@ -30,22 +31,22 @@ export default function DealsAdminPage() {
     const checkAuthAndFetchDeals = async () => {
       try {
         // Check authentication
-        const authResponse = await fetch('/api/auth/verify');
+        const authResponse = await fetch("/api/auth/verify");
         if (!authResponse.ok) {
-          router.push('/adminlogin');
+          router.push("/adminlogin");
           return;
         }
         setIsAuthenticated(true);
 
         // Fetch deals
-        const dealsResponse = await fetch('/api/deals');
+        const dealsResponse = await fetch("/api/deals");
         const dealsData = await dealsResponse.json();
         if (dealsData.success) {
           setDeals(dealsData.data);
         }
       } catch (error) {
-        console.error('Error:', error);
-        router.push('/adminlogin');
+        console.error("Error:", error);
+        router.push("/adminlogin");
       } finally {
         setLoading(false);
       }
@@ -56,7 +57,10 @@ export default function DealsAdminPage() {
 
   if (loading) {
     return (
-      <div className="container py-5 d-flex justify-content-center align-items-center" style={{minHeight: '50vh'}}>
+      <div
+        className="container py-5 d-flex justify-content-center align-items-center"
+        style={{ minHeight: "50vh" }}
+      >
         <div className="text-center">
           <div className="spinner-border text-primary" role="status">
             <span className="visually-hidden">Loading...</span>
@@ -75,58 +79,70 @@ export default function DealsAdminPage() {
     const { name, value, type, files } = e.target;
     if (type === "file" && files && files[0]) {
       const file = files[0];
-      
+
       // Client-side pre-validation
-      const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
+      const allowedTypes = [
+        "image/jpeg",
+        "image/jpg",
+        "image/png",
+        "image/webp",
+        "image/gif",
+      ];
       const maxSize = 5 * 1024 * 1024; // 5MB
-      
+
       if (!allowedTypes.includes(file.type)) {
-        alert('Invalid file type. Only JPEG, PNG, WebP, and GIF images are allowed.');
-        e.target.value = '';
+        alert(
+          "Invalid file type. Only JPEG, PNG, WebP, and GIF images are allowed.",
+        );
+        e.target.value = "";
         return;
       }
-      
+
       if (file.size > maxSize) {
-        alert(`File size too large. Maximum allowed: ${maxSize / (1024 * 1024)}MB`);
-        e.target.value = '';
+        alert(
+          `File size too large. Maximum allowed: ${maxSize / (1024 * 1024)}MB`,
+        );
+        e.target.value = "";
         return;
       }
-      
+
       const previewUrl = URL.createObjectURL(file);
       setImgPreview(previewUrl);
-      
+
       // Upload file to server
       setUploading(true);
       try {
         const formData = new FormData();
-        formData.append('file', file);
-        
-        const response = await fetch('/api/upload', {
-          method: 'POST',
+        formData.append("file", file);
+
+        const response = await fetch("/api/upload", {
+          method: "POST",
           body: formData,
-          credentials: 'include',
+          credentials: "include",
         });
-        
+
         const data = await response.json();
         if (data.success) {
           setForm({ ...form, propertyImg: data.data.imagePath });
-          setSuccessMsg(`Image "${data.data.originalName}" uploaded successfully! 📸`);
+          setSuccessMsg(
+            `Image "${data.data.originalName}" uploaded successfully! 📸`,
+          );
           setShowSuccess(true);
           if (successTimeout) clearTimeout(successTimeout);
           const timeout = setTimeout(() => setShowSuccess(false), 3000);
           setSuccessTimeout(timeout);
         } else {
-          alert('Security Error: ' + data.error);
+          alert("Security Error: " + data.error);
           setImgPreview("");
           setForm({ ...form, propertyImg: "" });
-          e.target.value = '';
+          e.target.value = "";
         }
       } catch (error) {
-        console.error('Upload error:', error);
-        alert('Failed to upload image. Please try again.');
+        console.error("Upload error:", error);
+        alert("Failed to upload image. Please try again.");
         setImgPreview("");
         setForm({ ...form, propertyImg: "" });
-        e.target.value = '';
+        e.target.value = "";
       } finally {
         setUploading(false);
       }
@@ -142,71 +158,76 @@ export default function DealsAdminPage() {
     try {
       if (editId) {
         // Update existing deal
-        const currentDeal = deals.find(d => d._id === editId);
+        const currentDeal = deals.find((d) => d._id === editId);
         const updatePayload = { id: editId, ...form };
-        
+
         // If no new image uploaded, keep the existing one
         if (!form.propertyImg && currentDeal) {
           updatePayload.propertyImg = currentDeal.propertyImg;
         }
-        
-        const response = await fetch('/api/deals', {
-          method: 'PUT',
+
+        const response = await fetch("/api/deals", {
+          method: "PUT",
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
           body: JSON.stringify(updatePayload),
         });
-        
+
         const data = await response.json();
         if (data.success) {
-          setDeals(deals.map((deal) => 
-            deal._id === editId ? data.data : deal
-          ));
+          setDeals(
+            deals.map((deal) => (deal._id === editId ? data.data : deal)),
+          );
           setEditId(null);
-          setSuccessMsg("Your deal has been updated successfully! 🎉 All changes are now live.");
+          setSuccessMsg(
+            "Your deal has been updated successfully! 🎉 All changes are now live.",
+          );
         } else {
-          alert('Failed to update deal: ' + data.error);
+          alert("Failed to update deal: " + data.error);
           return;
         }
       } else {
         // Create new deal
-        const response = await fetch('/api/deals', {
-          method: 'POST',
+        const response = await fetch("/api/deals", {
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
           body: JSON.stringify(form),
         });
-        
+
         const data = await response.json();
         if (data.success) {
           setDeals([data.data, ...deals]);
-          setSuccessMsg("Your new deal has been added! 🚀 You can now see it in the list below.");
+          setSuccessMsg(
+            "Your new deal has been added! 🚀 You can now see it in the list below.",
+          );
         } else {
-          alert('Failed to create deal: ' + data.error);
+          alert("Failed to create deal: " + data.error);
           return;
         }
       }
-      
-             // Reset form
-       setForm({
-         propertyImg: "",
-         propertyStatus: "Sale", 
-         propertyListingDate: getCurrentDate(),
-         propertyAmount: "",
-         propertyName: "",
-         propertyAddress: "",
-               });
-       setImgPreview("");
-       setShowSuccess(true);
-      
+
+      // Reset form
+      setForm({
+        propertyImg: "",
+        propertyStatus: "Sale",
+        propertyListingDate: getCurrentDate(),
+        propertyAmount: "",
+        propertyName: "",
+        propertyAddress: "",
+        reflinkListing: "",
+      });
+      setImgPreview("");
+      setShowSuccess(true);
+
       if (successTimeout) clearTimeout(successTimeout);
       const timeout = setTimeout(() => setShowSuccess(false), 20000);
       setSuccessTimeout(timeout);
     } catch (error) {
-      console.error('Submit error:', error);
-      alert('An error occurred while saving the deal');
+      console.error("Submit error:", error);
+      alert("An error occurred while saving the deal");
     } finally {
       setSaving(false);
     }
@@ -220,27 +241,28 @@ export default function DealsAdminPage() {
       propertyAmount: deal.propertyAmount,
       propertyName: deal.propertyName,
       propertyAddress: deal.propertyAddress,
+      reflinkListing: deal.reflinkListing || "",
     });
     setImgPreview(deal.propertyImg);
     setEditId(deal._id);
-    
+
     // Clear the file input
     const fileInput = document.querySelector('input[name="propertyImg"]');
     if (fileInput) {
-      fileInput.value = '';
+      fileInput.value = "";
     }
   };
 
   const handleDelete = async (id) => {
-    if (!confirm('Are you sure you want to delete this deal?')) {
+    if (!confirm("Are you sure you want to delete this deal?")) {
       return;
     }
-    
+
     try {
       const response = await fetch(`/api/deals?id=${id}`, {
-        method: 'DELETE',
+        method: "DELETE",
       });
-      
+
       const data = await response.json();
       if (data.success) {
         setDeals(deals.filter((deal) => deal._id !== id));
@@ -250,21 +272,21 @@ export default function DealsAdminPage() {
         const timeout = setTimeout(() => setShowSuccess(false), 5000);
         setSuccessTimeout(timeout);
       } else {
-        alert('Failed to delete deal: ' + data.error);
+        alert("Failed to delete deal: " + data.error);
       }
     } catch (error) {
-      console.error('Delete error:', error);
-      alert('An error occurred while deleting the deal');
+      console.error("Delete error:", error);
+      alert("An error occurred while deleting the deal");
     }
   };
 
   const handleLogout = async () => {
     try {
-      await fetch('/api/auth/logout', { method: 'POST' });
-      router.push('/adminlogin');
+      await fetch("/api/auth/logout", { method: "POST" });
+      router.push("/adminlogin");
     } catch (error) {
-      console.error('Logout error:', error);
-      router.push('/adminlogin');
+      console.error("Logout error:", error);
+      router.push("/adminlogin");
     }
   };
 
@@ -300,10 +322,7 @@ export default function DealsAdminPage() {
       )}
       <div className="d-flex justify-content-between align-items-center mb-4">
         <h2 className="mb-0">Manage Deals</h2>
-        <button 
-          className="btn btn-outline-danger"
-          onClick={handleLogout}
-        >
+        <button className="btn btn-outline-danger" onClick={handleLogout}>
           Logout
         </button>
       </div>
@@ -370,6 +389,20 @@ export default function DealsAdminPage() {
             />
           </div>
           <div className="col-md-4 col-12">
+            <label className="form-label">Property Listing Link</label>
+            <input
+              type="url"
+              name="reflinkListing"
+              value={form.reflinkListing}
+              onChange={handleChange}
+              className="form-control"
+              placeholder="https://example.com/property-listing"
+            />
+            <small className="form-text text-muted">
+              Optional: External URL for this property listing
+            </small>
+          </div>
+          <div className="col-md-4 col-12">
             <label className="form-label">Deal Picture</label>
             <input
               type="file"
@@ -384,7 +417,10 @@ export default function DealsAdminPage() {
             </small>
             {uploading && (
               <div className="mt-2">
-                <div className="spinner-border spinner-border-sm text-primary" role="status">
+                <div
+                  className="spinner-border spinner-border-sm text-primary"
+                  role="status"
+                >
                   <span className="visually-hidden">Uploading...</span>
                 </div>
                 <span className="ms-2">Uploading image...</span>
@@ -405,17 +441,20 @@ export default function DealsAdminPage() {
         </div>
         <div className="row mt-3">
           <div className="col-12 text-end">
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               className="btn btn-primary mt-4 ms-auto"
               disabled={saving || uploading || !form.propertyImg}
             >
               {saving ? (
                 <>
-                  <div className="spinner-border spinner-border-sm me-2" role="status">
+                  <div
+                    className="spinner-border spinner-border-sm me-2"
+                    role="status"
+                  >
                     <span className="visually-hidden">Loading...</span>
                   </div>
-                  {editId ? 'Updating...' : 'Adding...'}
+                  {editId ? "Updating..." : "Adding..."}
                 </>
               ) : editId ? (
                 <>
@@ -440,6 +479,7 @@ export default function DealsAdminPage() {
                     propertyAmount: "",
                     propertyName: "",
                     propertyAddress: "",
+                    reflinkListing: "",
                   });
                 }}
               >
@@ -452,7 +492,9 @@ export default function DealsAdminPage() {
       <h3>Existing Deals ({deals.length})</h3>
       {deals.length === 0 ? (
         <div className="text-center p-5">
-          <p className="text-muted">No deals found. Add your first deal above!</p>
+          <p className="text-muted">
+            No deals found. Add your first deal above!
+          </p>
         </div>
       ) : (
         <div className="row">
@@ -465,7 +507,7 @@ export default function DealsAdminPage() {
                   width={400}
                   height={250}
                   className="card-img-top"
-                  style={{ height: '250px', objectFit: 'cover' }}
+                  style={{ height: "250px", objectFit: "cover" }}
                 />
                 <div className="card-body">
                   <h5 className="card-title">{deal.propertyName}</h5>
@@ -473,21 +515,41 @@ export default function DealsAdminPage() {
                     <strong>Address:</strong> {deal.propertyAddress}
                   </p>
                   <p className="mb-1">
-                    <span className={`badge ${
-                      deal.propertyStatus === 'Sale' ? 'bg-success' :
-                      deal.propertyStatus === 'Rent' ? 'bg-primary' :
-                      deal.propertyStatus === 'Lease' ? 'bg-info' :
-                      'bg-secondary'
-                    }`}>
+                    <span
+                      className={`badge ${
+                        deal.propertyStatus === "Sale"
+                          ? "bg-success"
+                          : deal.propertyStatus === "Rent"
+                            ? "bg-primary"
+                            : deal.propertyStatus === "Lease"
+                              ? "bg-info"
+                              : "bg-secondary"
+                      }`}
+                    >
                       {deal.propertyStatus}
                     </span>
                   </p>
                   <p className="mb-1">
-                    <strong>Listed:</strong> {formatDate(deal.propertyListingDate)}
+                    <strong>Listed:</strong>{" "}
+                    {formatDate(deal.propertyListingDate)}
                   </p>
                   <p className="mb-3">
                     <strong>Price:</strong> {deal.propertyAmount}
                   </p>
+                  {deal.reflinkListing && (
+                    <p className="mb-3 text-truncate">
+                      <strong>Listing Link:</strong>{" "}
+                      <a
+                        href={deal.reflinkListing}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-primary"
+                        title={deal.reflinkListing}
+                      >
+                        {deal.reflinkListing}
+                      </a>
+                    </p>
+                  )}
                   <div className="d-flex gap-2">
                     <button
                       className="btn btn-warning btn-sm"
